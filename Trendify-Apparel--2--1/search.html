@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search – Trendify</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="icon" href="img/logo.png" type="image/png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { background: #fff; }
+
+    /* ---------------- NAVIGATION BAR ---------------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #fff;
+      width: 100%;
+      padding: 14px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-bottom: 1px solid #e7e7e7;
+    }
+
+    .nav-container {
+      width: 100%;
+      max-width: 1400px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 35px;
+    }
+
+    .main-nav label,
+    .main-nav a {
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-decoration: none;
+      color: #000;
+      cursor: pointer;
+    }
+
+    .logo {
+      width: 70px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .nav-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 22px;
+      position: relative;
+    }
+
+    .nav-right i {
+      font-size: 22px;
+      color: #000;
+      cursor: pointer;
+    }
+
+    /* ---------------- DROPDOWN ---------------- */
+    .dropdown { position: relative; }
+    .toggle { display: none; }
+
+    .toggle:checked + label + .dropdown-area {
+      display: flex;
+    }
+
+    .dropdown-area {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 260px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      padding: 25px 20px;
+      padding-right: 35px;
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .section label {
+      font-size: 15px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .sub-menu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      padding-left: 12px;
+      border-left: 2px solid #000;
+    }
+
+    .section:hover .sub-menu {
+      display: flex;
+    }
+
+    .sub-menu a {
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #000;
+      text-decoration: none;
+    }
+
+    .sub-menu a:hover { opacity: 0.7; }
+
+    /* ---------------- SEARCH BAR ---------------- */
+    .search-form {
+      width: 100%;
+      max-width: 600px;
+      margin: 40px auto 20px;
+      text-align: center;
+    }
+
+    .search-form input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    /* ---------------- RESULTS ---------------- */
+    .results-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 0 40px 60px;
+    }
+
+    .product-card {
+      border: 1px solid #eee;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: 0.3s ease;
+    }
+
+    .product-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 340px;
+      object-fit: cover;
+    }
+
+    .product-info { padding: 15px; }
+
+    .product-name {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .product-price {
+      font-size: 15px;
+      color: #333;
+    }
+
+    .product-price s {
+      color: #888;
+      margin-right: 6px;
+    }
+
+    /* Hover preview modal styles (copied from men.css) */
+    .hover-preview { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 700px; max-width: 95vw; background: #ffffff; padding: 28px 30px 30px; display: none; flex-direction: column; gap: 22px; z-index: 99999; border-radius: 18px; color: #000; box-shadow: 0 18px 45px rgba(0,0,0,0.25); }
+    .hover-preview.show { display: flex; }
+    .hover-image-wrapper { position: relative; }
+    .hover-preview img { width: 100%; max-height: 320px; object-fit: contain; display: block; border-radius: 12px; background: #f4f4f4; }
+    .hover-price-badge { position: absolute; left: 22px; bottom: 22px; padding: 8px 14px; border-radius: 999px; background: #000; color: #fff; font-size: 14px; font-weight: 600; }
+    .hover-close-btn { position: absolute; top: 14px; right: 16px; border: none; background: rgba(0,0,0,0.06); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; }
+    .hover-details { display: flex; flex-direction: column; gap: 14px; }
+    .hover-size-row { display: flex; flex-direction: column; gap: 8px; }
+    .hover-size-label { font-size: 14px; font-weight: 600; }
+    .hover-size-options { display: flex; gap: 10px; }
+    .size-chip { min-width: 46px; padding: 8px 14px; border-radius: 10px; border: 1px solid #555; text-align: center; font-size: 13px; cursor: pointer; background: transparent; color: #000; }
+    .size-chip.active { border-color: #000000; }
+    .hover-qty-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .hover-qty-label { font-size: 14px; font-weight: 600; }
+    .hover-qty-controls { display: inline-flex; align-items: center; gap: 20px; background: #333; padding: 10px 18px; border-radius: 10px; }
+    .qty-btn { font-size: 18px; border: none; background: transparent; color: #fff; cursor: pointer; }
+    .qty-value { font-size: 15px; color: #fff; }
+    .hover-add-btn { margin-top: 6px; width: 100%; padding: 14px 18px; border-radius: 999px; border: none; background: #000000; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<header class="navbar">
+  <div class="nav-container">
+
+    <!-- LEFT NAV -->
+    <nav class="main-nav">
+
+      <!-- MEN -->
+      <div class="dropdown">
+  <input type="checkbox" id="men-toggle" class="toggle">
+  <label for="men-toggle">MEN</label>
+
+  <div class="dropdown-area">
+    <div class="section">
+      <label>CLOTHING</label>
+      <div class="sub-menu">
+        <a href="men.html?category=shirts">SHIRTS</a>
+        <a href="men.html?category=jackets">JACKETS</a>
+        <a href="men.html?category=jeans">JEANS</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>ACCESSORIES</label>
+      <div class="sub-menu">
+        <a href="men.html?category=shoes">SHOES</a>
+        <a href="men.html?category=bags">BAGS</a>
+        <a href="men.html?category=jewelry">JEWELRY</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- WOMEN -->
+      <div class="dropdown">
+        <input type="checkbox" id="women-toggle" class="toggle">
+        <label for="women-toggle">WOMEN</label>
+        <div class="dropdown-area">
+          <div class="section">
+            <label>CLOTHING</label>
+            <div class="sub-menu">
+              <a href="women.html?category=tops">TOPS</a>
+              <a href="women.html?category=dresses">DRESSES</a>
+              <a href="women.html?category=skirts">SKIRTS</a>
+            </div>
+          </div>
+          <div class="section">
+            <label>ACCESSORIES</label>
+            <div class="sub-menu">
+              <a href="women.html?category=heels">HEELS</a>
+              <a href="women.html?category=bags">BAGS</a>
+              <a href="women.html?category=jewelry">JEWELRY</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </nav>
+
+    <!-- CENTER LOGO -->
+    <a href="main.html">
+      <img src="img/logo.png" class="logo" alt="Trendify Logo">
+    </a>
+
+    <!-- RIGHT NAV -->
+    <div class="nav-right">
+      <a href="sign-in.html"><i class="fa-regular fa-user"></i></a>
+      <a href="cart.html"><i class="fa-solid fa-cart-shopping"></i></a>
+    </div>
+
+  </div>
+</header>
+
+<!-- SEARCH INPUT -->
+<form class="search-form">
+  <input id="searchInput" type="text" placeholder="Search Trendify..." />
+</form>
+
+<!-- SEARCH RESULTS -->
+<h2 class="results-title">MAY INTEREST YOU</h2>
+
+<section class="product-grid" id="productGrid">
+
+  <!-- SHIRT -->
+  <div class="product-card">
+    <img src="img/img/img/men-shirt6.jpg">
+    <div class="product-info">
+      <div class="product-name">911 porsche shirt</div>
+      <div class="product-price">Php 2,995</div>
+    </div>
+  </div>
+
+  <!-- JACKET -->
+  <div class="product-card">
+    <img src="img/img/img/men-jacket1.jpg">
+    <div class="product-info">
+      <div class="product-name">ferrari jacket</div>
+      <div class="product-price">Php 7,595</div>
+    </div>
+  </div>
+
+  <!-- SHORTS -->
+  <div class="product-card">
+    <img src="img/img/img/women-skirts6.jpg">
+    <div class="product-info">
+      <div class="product-name">pink skirt </div>
+      <div class="product-price"><s>Php 2,495</s> Php 1,695</div>
+    </div>
+  </div>
+
+  <!-- JEANS -->
+  <div class="product-card">
+    <img src="img/img/img/men-jeans2.jpg">
+    <div class="product-info">
+      <div class="product-name">techwear pants</div>
+      <div class="product-price">Php 3,295</div>
+    </div>
+  </div>
+
+  <!-- TROUSERS -->
+  <div class="product-card">
+    <img src="img/img/img/men-jeans4.jpg">
+    <div class="product-info">
+      <div class="product-name">cargo pants</div>
+      <div class="product-price">Php 4,295</div>
+    </div>
+  </div>
+
+  <!-- ACCESSORY -->
+  <div class="product-card">
+    <img src="img/img/img/women-bags5.jpg">
+    <div class="product-info">
+      <div class="product-name">red bag</div>
+      <div class="product-price">Php 9,595</div>
+    </div>
+  </div>
+
+</section>
+
+  <p id="noResults" style="display:none; text-align:center; padding:20px; font-weight:bold;">No results found.</p>
+
+<!-- OUTSIDE CLICK SCRIPT -->
+<script>
+  document.addEventListener("click", function(e) {
+    const dropdowns = document.querySelectorAll(".dropdown");
+
+    dropdowns.forEach(drop => {
+      const toggle = drop.querySelector(".toggle");
+
+      if (!drop.contains(e.target)) {
+        toggle.checked = false;
+      }
+    });
+  });
+
+  // Combined products list (MEN + WOMEN)
+  const allProducts = [
+    /* MEN - Shirts */
+    { img: "img/img/img/men-shirt1.jpg", name: "Enigma 8-Ball", price: "Php 299" },
+    { img: "img/img/img/men-shirt2.jpg", name: "Enigma Eyes That Peak", price: "Php 299" },
+    { img: "img/img/img/men-shirt3.jpg", name: "Universe", price: "Php 299" },
+    { img: "img/img/img/men-shirt4.jpg", name: "Chicago 23", price: "Php 399" },
+    { img: "img/img/img/men-shirt5.jpg", name: "Death riot", price: "Php 499" },
+    { img: "img/img/img/men-shirt6.jpg", name: "Porche 911", price: "Php 299" },
+
+    /* MEN - Jackets */
+    { img: "img/img/img/men-jacket1.jpg", name: "Ferrari Jacket", price: "Php 899" },
+    { img: "img/img/img/men-jacket2.jpg", name: "Srel Jacket", price: "Php 999" },
+    { img: "img/img/img/men-jacket3.jpg", name: "Sincere Jacket", price: "Php 799" },
+    { img: "img/img/img/men-jacket4.jpg", name: "Cartier Jacket", price: "Php 699" },
+    { img: "img/img/img/men-jacket5.jpg", name: "Tokyo Japan Jacket", price: "Php 899" },
+    { img: "img/img/img/men-jacket6.jpg", name: "New York Jacket", price: "Php 749" },
+
+    /* MEN - Jeans */
+    { img: "img/img/img/men-jeans1.jpg", name: "Skull Jeans", price: "Php 799" },
+    { img: "img/img/img/men-jeans2.jpg", name: "Techwear Pants", price: "Php 899" },
+    { img: "img/img/img/men-jeans3.jpg", name: "BAGGY Jeans", price: "Php 499" },
+    { img: "img/img/img/men-jeans4.jpg", name: "CARGO Pants", price: "Php 599" },
+    { img: "img/img/img/men-jeans5.jpg", name: "BLUE JEANS", price: "Php 399" },
+    { img: "img/img/img/men-jeans6.jpg", name: "WHITE CARGO", price: "Php 499" },
+
+    /* MEN - Shoes */
+    { img: "img/img/img/men-shoes1.jpg", name: "Nike Air Jordan 1 Retro High OG", price: "Php 3,495" },
+    { img: "img/img/img/men-shoes2.jpg", name: "Jordan 4 Retro Off-White", price: "Php 2,995" },
+    { img: "img/img/img/men-shoes3.jpg", name: "Chuck Taylor All-Star", price: "Php 2,495" },
+    { img: "img/img/img/men-shoes4.jpg", name: "Onitsuka Tiger", price: "Php 4,595" },
+    { img: "img/img/img/men-shoes5.jpg", name: "Black Puma Speedcat", price: "Php 1,995" },
+    { img: "img/img/img/men-shoes6.jpg", name: "ADIDAS SUPERSTAR", price: "Php 3,895" },
+
+    /* MEN - Bags */
+    { img: "img/img/img/men-bag1.jpg", name: "CrossBODY Bag", price: "Php 2,995" },
+    { img: "img/img/img/men-bag2.jpg", name: "Louis Vuitton Bag", price: "Php 3,495" },
+    { img: "img/img/img/men-bag3.jpg", name: "Supreme Bag", price: "Php 2,495" },
+    { img: "img/img/img/men-bag4.jpg", name: "Prada x Adidas Bag", price: "Php 3,995" },
+    { img: "img/img/img/men-bag5.jpg", name: "Nike Backpack", price: "Php 1,495" },
+    { img: "img/img/img/men-bag6.jpg", name: "Bape Backpack", price: "Php 4,295" },
+
+    /* MEN - Accessories */
+    { img: "img/img/img/men-accessories1.jpg", name: "Chain Necklace", price: "Php 795" },
+    { img: "img/img/img/men-accessories2.jpg", name: "Bracelet", price: "Php 695" },
+    { img: "img/img/img/men-accessories3.jpg", name: "Watch", price: "Php 895" },
+    { img: "img/img/img/men-accessories4.jpg", name: "Earring", price: "Php 595" },
+    { img: "img/img/img/men-accessories5.jpg", name: "Ring", price: "Php 1,195" },
+    { img: "img/img/img/men-accessories6.jpg", name: "Sun Glasses", price: "Php 495" },
+
+    /* WOMEN - Tops */
+    { img: "img/img/women-top1.jpg", name: "Rockmore Croptop", price: "Php 1,295" },
+    { img: "img/img/women-top2.jpg", name: "Floral Blouse", price: "Php 995" },
+    { img: "img/img/women-top3.jpg", name: "Black Top", price: "Php 1,195" },
+    { img: "img/img/women-top4.jpg", name: "Nirvana", price: "Php 1,395" },
+    { img: "img/img/women-top5.jpg", name: "Butterfly Top", price: "Php 1,495" },
+    { img: "img/img/women-top6.jpg", name: "Angels Top", price: "Php 895" },
+
+    /* WOMEN - Dresses */
+    { img: "img/img/img/women-dress1.jpg", name: "Sweetheart Long Sleeve", price: "Php 2,495" },
+    { img: "img/img/img/women-dress2.jpg", name: "Brown Long Sleeve", price: "Php 2,995" },
+    { img: "img/img/img/women-dress3.jpg", name: "Black Dress", price: "Php 2,295" },
+    { img: "img/img/img/women-dress4.jpg", name: "Red Long Sleeve Dress", price: "Php 1,995" },
+    { img: "img/img/img/women-dress5.jpg", name: "Blue Short Sleeve Dress", price: "Php 3,195" },
+    { img: "img/img/img/women-dress6.jpg", name: "Green Dress", price: "Php 2,495" },
+
+    /* WOMEN - Skirts */
+    { img: "img/img/img/women-skirts1.jpg", name: "Black Skirt", price: "Php 1,495" },
+    { img: "img/img/img/women-skirts2.jpg", name: "Red Skirt", price: "Php 1,295" },
+    { img: "img/img/img/women-skirts3.jpg", name: "Blue Skirt", price: "Php 1,695" },
+    { img: "img/img/img/women-skirts4.jpg", name: "Brown Skirt", price: "Php 1,895" },
+    { img: "img/img/img/women-skirts5.jpg", name: "Cargo Skirt", price: "Php 1,595" },
+    { img: "img/img/img/women-skirts6.jpg", name: "Pink Skirt", price: "Php 2,195" },
+
+    /* WOMEN - Heels */
+    { img: "img/img/img/women-heels1.jpg", name: "Red Heels", price: "Php 1,995" },
+    { img: "img/img/img/women-heels2.jpg", name: "Black Heels", price: "Php 1,895" },
+    { img: "img/img/img/women-heels3.jpg", name: "White Heels", price: "Php 2,195" },
+    { img: "img/img/img/women-heels4.jpg", name: "Pink Heels", price: "Php 2,495" },
+    { img: "img/img/img/women-heels5.jpg", name: "Blue Heels", price: "Php 2,095" },
+    { img: "img/img/img/women-heels6.jpg", name: "Green Heels", price: "Php 1,795" },
+
+    /* WOMEN - Bags */
+    { img: "img/img/img/women-bags1.jpg", name: "Black Handbag", price: "Php 3,495" },
+    { img: "img/img/img/women-bags2.jpg", name: "White Bag", price: "Php 2,295" },
+    { img: "img/img/img/women-bags3.jpg", name: "Pink Bag", price: "Php 2,495" },
+    { img: "img/img/img/women-bags4.jpg", name: "Green Bag", price: "Php 1,895" },
+    { img: "img/img/img/women-bags5.jpg", name: "Red Bag", price: "Php 2,995" },
+    { img: "img/img/img/women-bags6.jpg", name: "Pink Shoulder Bag", price: "Php 1,595" },
+
+    /* WOMEN - Jewelry */
+    { img: "img/img/img/women-jewelry1.jpg", name: "Flower Bracelet", price: "Php 795" },
+    { img: "img/img/img/women-jewelry2.jpg", name: "Heart Bracelet", price: "Php 995" },
+    { img: "img/img/img/women-jewelry3.jpg", name: "Rose Bracelet", price: "Php 895" },
+    { img: "img/img/img/women-jewelry4.jpg", name: "Gold Ring", price: "Php 1,195" },
+    { img: "img/img/img/women-jewelry5.jpg", name: "Pink Earrings", price: "Php 695" },
+    { img: "img/img/img/women-jewelry6.jpg", name: "Black Earrings", price: "Php 495" }
+  ];
+
+  const productGridEl = document.getElementById('productGrid');
+  const searchInput = document.getElementById('searchInput');
+  const noResultsEl = document.getElementById('noResults');
+
+  function renderProducts(list) {
+    if (!productGridEl) return;
+    productGridEl.innerHTML = list.map(p => `
+      <div class="product-card">
+        <img src="${p.img}" onerror="this.onerror=null;this.src='img/img/placeholder.jpg'">
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="product-price">${p.price}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Attach click to open preview modal
+    productGridEl.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const name = card.querySelector('.product-name')?.textContent.trim();
+        const price = card.querySelector('.product-price')?.textContent.trim();
+        const img = card.querySelector('img')?.src;
+
+        // Populate modal
+        const hoverPreview = document.getElementById('hoverPreview');
+        const hoverPreviewImg = document.getElementById('hoverPreviewImg');
+        const hoverPriceBadge = document.getElementById('hoverPriceBadge');
+        if (hoverPreviewImg) hoverPreviewImg.src = img;
+        if (hoverPriceBadge) hoverPriceBadge.textContent = price;
+
+        // reset size/qty UI
+        document.querySelectorAll('.size-chip').forEach(c => c.classList.remove('active'));
+        const defaultChip = document.querySelector('.size-chip');
+        if (defaultChip) defaultChip.classList.add('active');
+        document.querySelector('.qty-value').textContent = '1';
+
+        // show preview
+        if (hoverPreview) {
+          hoverPreview.classList.add('show');
+          hoverPreview.setAttribute('aria-hidden', 'false');
+        }
+
+        // update Add button state
+        updateAddButtonState();
+
+        // store current item in preview for add logic
+        hoverPreview.dataset.name = name || '';
+        hoverPreview.dataset.price = price || '';
+        hoverPreview.dataset.img = img || '';
+      });
+    });
+  }
+
+  // initial render of all products
+  renderProducts(allProducts);
+
+  function filterProducts() {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const cards = productGridEl ? productGridEl.querySelectorAll('.product-card') : [];
+    let visible = 0;
+
+    cards.forEach(card => {
+      const nameEl = card.querySelector('.product-name');
+      const name = nameEl ? nameEl.textContent.trim().toLowerCase() : '';
+
+      if (!q || name.includes(q)) {
+        card.style.display = '';
+        visible++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (noResultsEl) noResultsEl.style.display = visible ? 'none' : 'block';
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', filterProducts);
+    // Apply initial filter in case the input has a value from navigation
+    filterProducts();
+  }
+  // --- Hover preview logic (shared) ---
+  (function(){
+    const hoverPreview = document.createElement('div');
+    hoverPreview.id = 'hoverPreview';
+    hoverPreview.className = 'hover-preview';
+    hoverPreview.innerHTML = `
+      <button type="button" class="hover-close-btn">✕</button>
+      <div class="hover-image-wrapper">
+        <img id="hoverPreviewImg" src="" alt="Product preview" />
+        <div class="hover-price-badge" id="hoverPriceBadge">₱0</div>
+      </div>
+      <div class="hover-details">
+        <div class="hover-size-row">
+          <div class="hover-size-label">Size</div>
+          <div class="hover-size-options">
+            <button class="size-chip">S</button>
+            <button class="size-chip">M</button>
+            <button class="size-chip active">L</button>
+            <button class="size-chip">XL</button>
+          </div>
+        </div>
+        <div class="hover-qty-row">
+          <div class="hover-qty-label">Quantity</div>
+          <div class="hover-qty-controls">
+            <button class="qty-btn minus">−</button>
+            <span class="qty-value">1</span>
+            <button class="qty-btn plus">+</button>
+          </div>
+        </div>
+        <button type="button" class="hover-add-btn">Add to cart</button>
+      </div>`;
+
+    document.body.appendChild(hoverPreview);
+
+    // close
+    document.body.addEventListener('click', function(e){
+      if (e.target.matches('.hover-close-btn')) {
+        hoverPreview.classList.remove('show');
+        document.getElementById('hoverPreviewImg').src = '';
+        hoverPreview.setAttribute('aria-hidden','true');
+      }
+    });
+
+    // size selection
+    document.body.addEventListener('click', function(e){
+      if (e.target.classList.contains('size-chip')) {
+        document.querySelectorAll('.size-chip').forEach(c=>c.classList.remove('active'));
+        e.target.classList.add('active');
+      }
+    });
+
+    // qty
+    document.body.addEventListener('click', function(e){
+      if (e.target.classList.contains('qty-btn')) {
+        const valEl = document.querySelector('.qty-value');
+        let val = parseInt(valEl.textContent) || 1;
+        if (e.target.classList.contains('minus') && val>1) val--;
+        if (e.target.classList.contains('plus')) val++;
+        valEl.textContent = val;
+      }
+    });
+
+    function updateCartCounter() {
+      const counter = document.getElementById('cart-counter');
+      const cart = JSON.parse(localStorage.getItem('trendify_cart')) || [];
+      const total = cart.reduce((s,i)=>s+(i.qty||1),0);
+      if (counter) { counter.innerText = total; counter.style.display = total>0 ? 'block' : 'none'; }
+    }
+
+    // Add to cart handler
+    document.body.addEventListener('click', function(e){
+      if (e.target.classList.contains('hover-add-btn')) {
+        const hasProfile = localStorage.getItem('hasProfile') === 'true';
+        if (!hasProfile) { window.location.href = `sign-in.html?next=${encodeURIComponent(window.location.href)}`; return; }
+
+        const preview = document.getElementById('hoverPreview');
+        const name = preview.dataset.name || '';
+        const price = preview.dataset.price || '';
+        const img = preview.dataset.img || document.getElementById('hoverPreviewImg').src || '';
+        const qty = parseInt(document.querySelector('.qty-value').textContent) || 1;
+
+        const cart = JSON.parse(localStorage.getItem('trendify_cart')) || [];
+        const existing = cart.find(i=>i.name===name && i.price===price);
+        if (existing) existing.qty = (existing.qty||1)+qty; else cart.push({ name, price, img, qty });
+        localStorage.setItem('trendify_cart', JSON.stringify(cart));
+        updateCartCounter();
+        alert(`Added to cart:\n${name}\n${price}\nQty: ${qty}`);
+        preview.classList.remove('show');
+      }
+    });
+
+    // expose updateAddButtonState for later (kept simple - checks hasProfile to change label)
+    window.updateAddButtonState = function() {
+      const hasProfile = localStorage.getItem('hasProfile') === 'true';
+      const btn = document.querySelector('.hover-add-btn');
+      if (!btn) return;
+      btn.textContent = hasProfile ? 'Add to cart' : 'Sign in to add to cart';
+    };
+
+    // update cart counter on load
+    updateCartCounter();
+  })();
+</script>
+
+</body>
+</html>
